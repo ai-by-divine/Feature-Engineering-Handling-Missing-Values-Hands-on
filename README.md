@@ -1,128 +1,63 @@
-# Life Expectancy Data Preprocessing Pipeline
+# WHO Life Expectancy – Feature Engineering & Data Cleaning Pipeline
 
-A production-ready, modular data preprocessing pipeline for the WHO Life Expectancy dataset, built with MLOps best practices and sklearn-compatible transformers.
+### Overview
 
-## Overview
+This project applies **real-world Machine Learning Engineering** principles to the [WHO Life Expectancy dataset](https://www.kaggle.com/datasets/kumarajarshi/life-expectancy-who).
+The goal is to transform messy, incomplete global health data into **clean, ML-ready features** through a production-style preprocessing pipeline.
 
-This project demonstrates professional ML engineering practices by refactoring exploratory data analysis code into a clean, reusable, and production-ready pipeline. The goal is to identify factors contributing to lower life expectancy across countries from 2000-2015.
+The repository demonstrates how to:
 
-## Features
+* Analyze and classify missingness (**MNAR**, **MAR**, and structural**)**
+* Apply **context-aware feature engineering** using domain knowledge
+* Integrate **external UN and World Bank datasets** (Population, GDP)
+* Build a **reproducible preprocessing pipeline** using modular Python scripts
+* Preserve **data-distribution integrity** for downstream ML models
 
-✅ **Modular Architecture**: Separated concerns with dedicated modules for loading, analysis, transformation, and visualization  
-✅ **sklearn-Compatible**: All transformers work seamlessly with sklearn pipelines  
-✅ **Reusable Components**: Each transformer can be used independently or as part of a pipeline  
-✅ **Production-Ready**: Follows SOLID principles, DRY, and Google Python style guide  
-✅ **Comprehensive Documentation**: Docstrings following Google style for all functions and classes  
-✅ **Type Hints**: Clear function signatures for better code readability  
-✅ **Easy to Extend**: Add new transformers or preprocessing steps with minimal effort  
+---
 
-## Project Structure
+### 🧩 Key Features
 
-```
-MLOps-Feature-Engineering/
-├── src/
-│   ├── __init__.py
-│   ├── data_loader.py              # Load and clean raw data
-│   ├── missing_analyzer.py          # Analyze missing patterns
-│   ├── transformers/
-│   │   ├── __init__.py
-│   │   ├── external_merger.py       # Merge external population/GDP
-│   │   ├── time_imputer.py          # Time-series interpolation
-│   │   ├── regional_imputer.py      # Regional mean imputation
-│   │   ├── missing_indicators.py    # Create missing flags
-│   │   └── drop_missing.py          # Drop rows with missing values
-│   └── visualization.py             # Reusable viz functions
-├── notebooks/
-│   └── life_expectancy_eda_refactored.ipynb  # Clean notebook
-├── data/                            # Data directory
-├── requirements.txt
-└── README.md
-```
+* **External Data Merging:** Fills structural gaps in Population and GDP
+* **Missingness Indicators:** Flags MNAR features for model awareness
+* **Time-Series Interpolation:** Smooths temporal gaps in continuous data
+* **Regional Mean Imputation:** Context-aware filling for grouped variables
+* **Critical Row Dropping:** Removes unrecoverable data points safely
+* **Refactored Pipeline:** Clean, modular scripts ready for ML and production use
 
-## Installation
+---
 
-### Prerequisites
+### ⚙️ Technologies Used
 
-- Python >=3.10
-- pip
+* **Python 3.10+**
+* **Pandas**, **NumPy**, **Scikit-Learn**
+* **Seaborn**, **Matplotlib**
+* **Jupyter Notebooks**
+* External APIs / Datasets: **World Bank**, **UN Population**, **WHO**
 
-### Setup
+---
 
-1. Clone the repository:
-```bash
-cd MLOps-Feature-Engineering
-```
+### 📊 Results
 
-2. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
+* Reduced missing values from ~25% to <2% using targeted strategies
+* Preserved statistical distribution across key health indicators
+* Produced clean, ML-ready dataset for life expectancy prediction
 
-3. Place your data files in the root directory:
-   - `Life Expectancy Data.csv` (WHO dataset)
-   - `WPP2024_PopulationBySingleAgeSex_Medium_1950-2023.csv` (UN Population data)
-   - `API_NY.GDP.MKTP.CD_DS2_en_csv_v2_2.csv` (World Bank GDP data)
+---
 
-## Usage
+### 💡 Learning Outcomes
 
-### Quick Start (Jupyter Notebook)
+* Demonstrated **end-to-end feature engineering workflow**
+* Combined **domain reasoning + data engineering discipline**
+* Built reusable, **production-grade preprocessing components**
 
-Open and run the refactored notebook
+---
 
-### Using the Pipeline in Python
+### 🧑‍💻 Author
 
-```python
-from sklearn.pipeline import Pipeline
-from src.data_loader import load_life_expectancy_data
-from src.transformers import (
-    ExternalDataMerger,
-    MissingIndicatorCreator,
-    TimeSeriesImputer,
-    RegionalImputer,
-    DropMissingTransformer
-)
+**[Divine Nwadigo]** — AI Engineer
+📬 Connect on [LinkedIn](https://www.linkedin.com/in/divine-nwadigo1/)
 
-# Load data
-df = load_life_expectancy_data('Life Expectancy Data.csv')
-
-# Build pipeline
-preprocessing_pipeline = Pipeline([
-    ('external_merge', ExternalDataMerger(
-        population_path='WPP2024_PopulationBySingleAgeSex_Medium_1950-2023.csv',
-        gdp_path='API_NY.GDP.MKTP.CD_DS2_en_csv_v2_2.csv'
-    )),
-    ('missing_flags', MissingIndicatorCreator(
-        columns=['hepatitis_b', 'total_expenditure', 'alcohol', 
-                 'schooling', 'income_composition_of_resources']
-    )),
-    ('time_impute', TimeSeriesImputer(
-        columns=['hepatitis_b', 'total_expenditure', 'alcohol', 'schooling'],
-        fallback_strategy='year_mean',
-        clip_ranges={'hepatitis_b': (0, 100), 'total_expenditure': (0, 100)}
-    )),
-    ('regional_impute', RegionalImputer(
-        columns=['income_composition_of_resources'],
-        clip_ranges={'income_composition_of_resources': (0, 1)}
-    )),
-    ('drop_missing', DropMissingTransformer(
-        columns=['gdp', 'life_expectancy', 'adult_mortality']
-    ))
-])
-
-# Execute
-df_clean = preprocessing_pipeline.fit_transform(df)
-```
-
-### Using Individual Components
-
-```python
-from src.missing_analyzer import MissingValueAnalyzer
-
-# Analyze missing patterns
-analyzer = MissingValueAnalyzer()
-summary = analyzer.analyze(df)
-analyzer.plot_missing_heatmap(df, 'population')
-```
+---
 
 ## Pipeline Components
 
@@ -160,16 +95,6 @@ Removes rows with missing values in critical columns.
 
 **Use Case:** Drop rows where imputation would be unreliable
 
-## Design Patterns
-
-| Pattern | Application | Benefit |
-|---------|-------------|---------|
-| **Strategy** | Different imputation strategies | Easy to add new methods |
-| **Transformer** | sklearn-compatible classes | Pipeline compatibility |
-| **Template Method** | Base transformer interface | Consistent API |
-| **Single Responsibility** | One class, one job | Easy to test and maintain |
-| **Composition** | Pipeline chains transformers | Flexible preprocessing |
-
 ## SOLID Principles
 
 1. **Single Responsibility**: Each transformer handles one type of operation
@@ -180,9 +105,9 @@ Removes rows with missing values in critical columns.
 
 ## Data Sources
 
-- **WHO Life Expectancy Data**: Health indicators from 193 countries (2000-2015)
-- **UN World Population Data**: Total population by country and year
-- **World Bank GDP Data**: GDP in current US dollars
+- [**WHO Life Expectancy Data**](https://www.kaggle.com/datasets/kumarajarshi/life-expectancy-who/data): Health indicators from 193 countries (2000-2015)
+- [**UN World Population Data**](https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_PopulationBySingleAgeSex_Medium_1950-2023.csv.gz): Total population by country and year
+- [**World Bank GDP Data**](https://data.worldbank.org/indicator/NY.GDP.MKTP.CD): GDP in current US dollars
 
 ## Missing Value Handling
 
@@ -247,3 +172,5 @@ To extend the pipeline:
 If you found this useful please **Folow me on [LinkedIn](https://www.linkedin.com/in/divine-nwadigo1/) for more like this** 
 
 
+**PS:** I’ve shared the key notebooks that demonstrate the EDA process, reasoning, and pipeline structure.
+The underlying class implementations belong to my modular ML preprocessing framework, which I keep private for now,  but I’m happy to discuss the design and logic behind them.
